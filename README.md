@@ -43,6 +43,16 @@ Units are metres, seconds and degrees; x is east, z is south, y is up; azimuths 
 flashes the lightning, and emits a `thunder(delay_s, bearing_deg, distance_m)` signal when a strike is due to be heard. `speed` sets how many timeline seconds pass per real second, and the node's `state` dictionary says what is playing now.
 The demo in `godot/demo` (open it with `godot --path godot/demo`) plays four weathers over a small village: a storm day with hail, a snow day with a blizzard, a valley fog and a desert sandstorm.
 
+## Maps for engines
+
+    meteo bake examples/day.meteo --out out --maps
+
+writes `NAME.flow.png`, `NAME.clouds.png` and `NAME.maps.json` (which says how to decode them):
+
+- the flow map is 32 texels wide with one row per moment (at most 1024 rows): R and G are the wind's velocity east and south (`v = (value / 127.5 - 1) * 40 m/s`), B its speed. The timeline's wind is the base; a gust pattern (about +-35% in speed, +-11 degrees) travels along the 2048 m strip with the wind. It is a one-dimensional strip, not a field over a world; there is no per-place wind.
+- the cloud texture is 256 x 256 and tiles in both directions, equalised so that the share of texels above `1 - cover` is the cover. It stands for 4000 m. To use it: `shadow = smoothstep(1 - cover - 0.1, 1 - cover + 0.05, tex(p.xz / 4000 - offset))`, with `cover` the timeline's `cloud` column and `offset` growing by `wind / 4000` per second, so the shadows slide downwind and thicken with the cloud.
+  `tools/cloud_shadow.gdshader` does exactly this on a big quad above the ground (multiply blend; set `clouds`, `cover` and `offset`). I ran it in Godot 4.7 under xvfb (opengl3): with the same texture, cover 0.2 gave a mean grey level of 138 and cover 0.6 gave 104, and moving `offset` by 0.25 changed the image (mean difference 37 of 255). I did not wire it into the `--godot` scene; you set the two uniforms from the timeline yourself.
+
 ## Sound
 
     meteo bake examples/day.meteo --out out --godot --refrain
@@ -58,7 +68,14 @@ anywhere else, read the cue sheet. The loops end on whole cycles of their swell,
 
 writes into a [terroir](https://github.com/javimosch/terroir) world: the `fx` object of its `scene.json` for that moment (fog colour and density, sky, sun, rain; the other keys are kept, and a file that is not JSON is left alone),
 `weather/NAME.timeline.json`, and `weather/precip.u8.z` with its `precip.json`: a mask of rain or snow intensity over a coarse grid (512 m by default) for every ten minutes, and `weather/dust.u8.z` when there is a sandstorm or smoke. A rain, snow, sand or smoke event crosses the map as a band moving with the wind,
-passing the middle of the map at the event time, heavier on high ground. A game can read it for visibility, wet ground or grounded aircraft. `diavolo world` accepts the result.
+passing the middle of the map at the event time, heavier on high ground, or, when the world has `layers/climate_temp.u8.z` and `climate_precip.u8.z`, scaled by the cell's climate rain (1 + 0.6 x (its rain / the world's mean rain - 1), within 0.5..1.5, instead of the height rule). A game can read it for visibility or grounded aircraft.
+
+Rain or snow is decided per cell: the timeline's temperature plus the cell's climate offset (its mean annual temperature minus the world's mean) under 1 C is snow, so one front can snow on a cold high slope while it rains in the warm valley. A snow or blizzard event is snow up to 3 C with a climate layer, always without one; hail is never snow.
+`weather/snow.u8.z` (+ `snow.json`, written only when some snow falls, same layout as `precip.u8.z`) holds the same intensity where the cell is snow and 0 elsewhere: rain = precip minus snow. With no climate layer the timeline's temperature decides for the whole map. `precip.json` says `climate_used` and where the snow file is (`null` if none).
+
+`weather/wetness.u8.z` (+ `wetness.json`, the same grid and clock as `precip.json`) is the ground's wetness, 0..255, per cell and frame: the timeline's own model (rain wets at (1 - w) / 600 per second, sun and wind dry) run on every cell of the mask, starting dry.
+Forest cover (the world's nav flag 16) takes 85% of the rain and dries slower (shade, less wind); high ground dries up to 1.5 times faster, low ground down to 0.5. Snow is separate: where the snow mask is set nothing wets the ground, and the layer does not show snow cover.
+`wetness.json` has `mud_speed`: multipliers at wetness 0, 0.5 and 1 (foot 1 / 0.9 / 0.7, wheels 1 / 0.55 / 0.2, tracks 1 / 0.8 / 0.5). A game multiplies a unit's speed by the interpolation at the cell's wetness; wheels bog down first, tracks spread their weight, a walker only slows. The numbers are my choice, not measured; roads and bridges are yours to exempt. `diavolo world` accepts the result.
 
 ## The model
 
@@ -69,7 +86,7 @@ the wind gusts and veers; a storm strikes where its seed says. Same file and see
 ## Limits
 
 - The sun and moon are approximations, not an ephemeris: solar time, a 365-day year, a simple moon.
-- No volumetric clouds and no clouds as data. The sound is procedural noise shaped by refrain (wind, rain, hail, sand, thunder): serviceable ambience, not recordings; no snow or fog sound yet.
+- No volumetric clouds; the cloud texture is a shadow mask, not a sky. The sound is procedural noise shaped by refrain (wind, rain, hail, sand, thunder): serviceable ambience, not recordings; no snow or fog sound yet.
 - One place at a time: a front crosses a terroir world as a band, but the weather does not differ between places except by that front and the height.
 - Linux x86-64.
 
