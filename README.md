@@ -43,6 +43,15 @@ Units are metres, seconds and degrees; x is east, z is south, y is up; azimuths 
 flashes the lightning, and emits a `thunder(delay_s, bearing_deg, distance_m)` signal when a strike is due to be heard. `speed` sets how many timeline seconds pass per real second, and the node's `state` dictionary says what is playing now.
 The demo in `godot/demo` (open it with `godot --path godot/demo`) plays four weathers over a small village: a storm day with hail, a snow day with a blizzard, a valley fog and a desert sandstorm.
 
+## Sound
+
+    meteo bake examples/day.meteo --out out --godot --refrain
+
+writes `NAME.ref` (eight loops and two thunders for [refrain](https://github.com/javimosch/refrain), MT's audio tool: soft and strong wind, light and heavy rain, hail, blowing sand, thunder near and far) and `NAME.sound.json`, a cue sheet:
+each loop's volume follows one number of the weather (wind speed for the wind, `rain` for the rain, `hail`, `dust`), from silent below a threshold to a set level, and each strike says when its thunder is due (flash time plus distance over 343 m/s), which sound to play and how loud.
+If `refrain` is on your PATH, meteo runs it and the WAVs land beside the other files; otherwise run `refrain render NAME.ref --out DIR`. The Godot scene plays the loops and the thunder by itself when the WAVs sit beside the timeline;
+anywhere else, read the cue sheet. The loops end on whole cycles of their swell, so they repeat without a seam. I checked the sounds with refrain's analyser and spectrograms and the playback in Godot (volumes, the thunder delay) but not by ear.
+
 ## In a terroir world
 
     meteo bake examples/day.meteo --out out --terroir world --at 16:00
@@ -60,7 +69,7 @@ the wind gusts and veers; a storm strikes where its seed says. Same file and see
 ## Limits
 
 - The sun and moon are approximations, not an ephemeris: solar time, a 365-day year, a simple moon.
-- No volumetric clouds, no clouds as data, no sound (the thunder delay is given, the sound is yours or refrain's).
+- No volumetric clouds and no clouds as data. The sound is procedural noise shaped by refrain (wind, rain, hail, sand, thunder): serviceable ambience, not recordings; no snow or fog sound yet.
 - One place at a time: a front crosses a terroir world as a band, but the weather does not differ between places except by that front and the height.
 - Linux x86-64.
 

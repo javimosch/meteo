@@ -39,11 +39,11 @@ weather day
 <h2>What it does</h2><div class="g">
 <div class="card"><h3>Twelve kinds of weather</h3><p>Rain, drizzle, snow, blizzard, storm, hail, fog, sandstorm, smoke, heat wave, clear and cloudy. They ease in and out over about ten minutes, and rain below one degree falls as snow.</p></div>
 <div class="card"><h3>A real sun</h3><p>The sun and moon follow the latitude, the day of the year and the hour: day length, noon height and sunrise are checked in the tests against the equinox and solstices.</p></div>
-<div class="card"><h3>Lightning with thunder</h3><p>Each strike has a bearing, a distance and the delay of its thunder (distance over 343 m/s), and a signal fires in Godot when it is due.</p></div>
+<div class="card"><h3>Lightning, thunder, sound</h3><p>Each strike has a bearing, a distance and the delay of its thunder (distance over 343 m/s). With <code>--refrain</code> the wind, rain, hail, sand and thunder come as sounds that the Godot scene plays by itself.</p></div>
 <div class="card"><h3>Sky, fog, ground</h3><p>Sky colours, fog density, visibility, wind, temperature, a wet ground that dries, and snow that settles and melts.</p></div>
 <div class="card"><h3>A front over a terroir world</h3><p>With <code>--terroir</code> a rain, snow, sand or smoke band crosses the map with the wind, heavier on high ground, and the world's scene fx are filled in.</p></div>
 <div class="card"><h3>Same file, same weather</h3><p>A file and a seed give the same timeline every time. 36 tests check the sun, the thunder delay, the snow, the compass and the front's direction.</p></div></div>
-<p>Limits: the sun and moon are approximations, not an ephemeris; there are no volumetric clouds and no sound (the thunder delay is given); it is one place at a time, and a front differs across a map only by its band and the height.</p>
+<p>Limits: the sun and moon are approximations, not an ephemeris; there are no volumetric clouds, and the sound is procedural ambience, not recordings; it is one place at a time, and a front differs across a map only by its band and the height.</p>
 <p>The idea of weather as a headless, seeded state was inspired by <a href="https://github.com/maxliebscher/AllWeatherJS">AllWeatherJS</a> (MIT). No code from it is used.</p>
 <p>It sends anonymous usage counts; <code>METEO_TELEMETRY=0</code> or <code>DO_NOT_TRACK=1</code> turns them off (<a href="https://github.com/javimosch/meteo#telemetry">what is sent</a>).</p>
 <footer>More from <a href="https://machin-technologies.intrane.fr">Machin Technologies</a> · part of <a href="https://intrane.fr">intrane</a></footer>
