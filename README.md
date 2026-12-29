@@ -3,7 +3,7 @@
 Weather as data, for agents and games: describe a place, a season, an hour and a few events in a short text file, and `meteo` writes a deterministic timeline of sun, sky colours, wind, rain, snow, fog, ground wetness and lightning,
 a rain front that crosses a terroir world, and a Godot 4 scene that plays it. One native binary, no GPU, no engine.
 
-Free for noncommercial use. **Commercial use needs a licence: javi@intrane.fr** (draft terms in [COMMERCIAL.md](COMMERCIAL.md); the licence choice is not final).
+Free for noncommercial use. **Commercial use needs a licence: javi@intrane.fr** ([terms](COMMERCIAL.md)).
 
     meteo guide                                  # the file format, as JSON
     meteo bake examples/day.meteo --out out --godot
